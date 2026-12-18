@@ -1,0 +1,268 @@
+name: Build Simple Intl School APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Accept Preinstalled Android SDK Licenses
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+
+      - name: Cache Permanent Android Signing Keystore
+        uses: actions/cache@v4
+        with:
+          path: release-key.jks
+          key: simplepos-permanent-keystore-v1
+
+      - name: Create Config Files
+        env:
+          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ secrets.VITE_FIREBASE_STORAGE_BUCKET }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+          SECRET_WEB_CLIENT_ID: ${{ secrets.VITE_GOOGLE_WEB_CLIENT_ID }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const APP_ID = "com.simplepos.school";
+            let clientId = (process.env.SECRET_WEB_CLIENT_ID || "").trim();
+            if (fs.existsSync("google-services.json")) {
+              try {
+                const gs = JSON.parse(fs.readFileSync("google-services.json", "utf8"));
+                const clients = (gs.client || []).flatMap(c => c.oauth_client || []);
+                const web = clients.find(o => o.client_type === 3);
+                if (web && web.client_id) clientId = web.client_id.trim();
+              } catch (e) {}
+            }
+            if (!clientId) clientId = "1234567890-placeholder.apps.googleusercontent.com";
+            fs.appendFileSync(process.env.GITHUB_ENV, "CLIENT_ID=" + clientId + "\n");
+            const envLines = [
+              "VITE_FIREBASE_API_KEY=" + (process.env.VITE_FIREBASE_API_KEY || "").trim(),
+              "VITE_FIREBASE_AUTH_DOMAIN=" + (process.env.VITE_FIREBASE_AUTH_DOMAIN || "").trim(),
+              "VITE_FIREBASE_PROJECT_ID=" + (process.env.VITE_FIREBASE_PROJECT_ID || "").trim(),
+              "VITE_FIREBASE_STORAGE_BUCKET=" + (process.env.VITE_FIREBASE_STORAGE_BUCKET || "").trim(),
+              "VITE_FIREBASE_MESSAGING_SENDER_ID=" + (process.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "").trim(),
+              "VITE_FIREBASE_APP_ID=" + (process.env.VITE_FIREBASE_APP_ID || "").trim(),
+              "VITE_GOOGLE_WEB_CLIENT_ID=" + clientId
+            ];
+            fs.writeFileSync(".env", envLines.join("\n") + "\n");
+            const capCfg = {
+              appId: APP_ID,
+              appName: "Simple Intl School",
+              webDir: "dist",
+              server: {
+                androidScheme: "https"
+              },
+              plugins: {
+                GoogleAuth: {
+                  scopes: ["profile", "email"],
+                  serverClientId: clientId,
+                  forceCodeForRefreshToken: true
+                },
+                LocalNotifications: {
+                  smallIcon: "ic_stat_school",
+                  iconColor: "#0F766E"
+                }
+              }
+            };
+            fs.writeFileSync("capacitor.config.json", JSON.stringify(capCfg, null, 2));
+          '
+
+      - name: Install Dependencies & Build Web
+        run: |
+          npm install --no-audit --no-fund --legacy-peer-deps
+          npm run build
+
+      - name: Add Android, Notification Permissions & School Crest Icons
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          if ! grep -q "server_client_id" android/app/src/main/res/values/strings.xml; then
+            sed -i "s|</resources>|    <string name=\"server_client_id\">${{ env.CLIENT_ID }}</string>\n</resources>|" android/app/src/main/res/values/strings.xml
+          fi
+          GOOGLE_GRADLE="node_modules/@codetrix-studio/capacitor-google-auth/android/build.gradle"
+          if [ -f "$GOOGLE_GRADLE" ] && ! grep -q "namespace " "$GOOGLE_GRADLE"; then
+            sed -i 's/android {/android {\n    namespace "com.codetrixstudio.capacitor.GoogleAuth"/' "$GOOGLE_GRADLE"
+          fi
+          if [ -f "google-services.json" ]; then
+            cp google-services.json android/app/google-services.json
+          fi
+
+          python3 - << 'PY'
+          import os, zlib, struct, math
+
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          with open(manifest_path, "r", encoding="utf-8") as f:
+              manifest = f.read()
+
+          entries = [
+              ("android.permission.POST_NOTIFICATIONS", '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />'),
+              ("android.permission.VIBRATE", '<uses-permission android:name="android.permission.VIBRATE" />'),
+              ("android.permission.WAKE_LOCK", '<uses-permission android:name="android.permission.WAKE_LOCK" />'),
+              ("android.permission.RECEIVE_BOOT_COMPLETED", '<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />'),
+              ("android.permission.ACCESS_NETWORK_STATE", '<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />'),
+          ]
+          missing = [tag for key, tag in entries if key not in manifest]
+          if missing:
+              block = "\n    ".join(missing) + "\n\n    <application"
+              manifest = manifest.replace("<application", block, 1)
+              with open(manifest_path, "w", encoding="utf-8") as f:
+                  f.write(manifest)
+
+          def write_png(path, size, pixel_fn):
+              rows = []
+              for y in range(size):
+                  row = bytearray([0])
+                  for x in range(size):
+                      row.extend(pixel_fn(x / size, y / size))
+                  rows.append(bytes(row))
+              raw = b"".join(rows)
+              def chunk(tag, data):
+                  return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xffffffff)
+              ihdr = struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)
+              png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
+              os.makedirs(os.path.dirname(path), exist_ok=True)
+              with open(path, "wb") as f:
+                  f.write(png)
+
+          def crest_px(nx, ny):
+              t = 0.58 * ny + 0.42 * nx
+              r = int(15 * (1 - t) + 15 * t)
+              g = int(41 * (1 - t) + 118 * t)
+              b = int(87 * (1 - t) + 110 * t)
+              d = math.sqrt((nx - 0.50) ** 2 + (ny - 0.50) ** 2)
+              if 0.36 <= d <= 0.375:
+                  r = min(255, r + 42); g = min(255, g + 48); b = min(255, b + 38)
+              sx = abs(nx - 0.50)
+              in_shield = False
+              if 0.24 <= ny <= 0.56 and sx <= 0.26:
+                  in_shield = True
+              elif 0.56 < ny <= 0.80:
+                  max_sx = 0.26 * max(0.0, 1.0 - ((ny - 0.56) / 0.24) ** 1.35)
+                  if sx <= max_sx:
+                      in_shield = True
+              if in_shield:
+                  r, g, b = 18, 52, 102
+                  edge = (abs(ny - 0.24) < 0.024) or (ny <= 0.56 and abs(sx - 0.26) < 0.024)
+                  if ny > 0.56:
+                      max_sx = 0.26 * max(0.0, 1.0 - ((ny - 0.56) / 0.24) ** 1.35)
+                      if abs(sx - max_sx) < 0.025:
+                          edge = True
+                  if edge:
+                      r, g, b = 245, 190, 65
+              if 0.44 <= ny <= 0.64 and 0.012 <= sx <= 0.19:
+                  arc_top = 0.46 + 0.03 * math.sin(sx / 0.19 * math.pi)
+                  arc_bot = 0.60 + 0.03 * math.sin(sx / 0.19 * math.pi)
+                  if arc_top <= ny <= arc_bot:
+                      r, g, b = 248, 250, 252
+                      if 0.04 <= sx <= 0.16 and (abs(ny - (arc_top + 0.045)) < 0.008 or abs(ny - (arc_top + 0.085)) < 0.008):
+                          r, g, b = 148, 163, 184
+              cx, cy = abs(nx - 0.50), abs(ny - 0.36)
+              if cx / 0.165 + cy / 0.068 <= 1.0:
+                  r, g, b = 250, 204, 21
+              elif 0.39 <= ny <= 0.435 and cx <= 0.085:
+                  r, g, b = 255, 255, 255
+              stx, sty = abs(nx - 0.50), abs(ny - 0.165)
+              if (stx + sty) <= 0.042 or (stx <= 0.012 and sty <= 0.056) or (sty <= 0.012 and stx <= 0.056):
+                  r, g, b = 253, 224, 71
+              return (r, g, b, 255)
+
+          def noti_px(nx, ny):
+              sx = abs(nx - 0.50)
+              on = False
+              if math.sqrt((nx - 0.50) ** 2 + (ny - 0.16) ** 2) <= 0.065:
+                  on = True
+              if 0.20 <= ny <= 0.62:
+                  half_w = 0.11 + 0.19 * ((ny - 0.20) / 0.42) ** 0.72
+                  if sx <= half_w:
+                      on = True
+              if 0.60 <= ny <= 0.72 and sx <= 0.36:
+                  on = True
+              if 0.73 <= ny <= 0.86 and math.sqrt((nx - 0.50) ** 2 + (ny - 0.77) ** 2) <= 0.085:
+                  on = True
+              return (255, 255, 255, 255) if on else (0, 0, 0, 0)
+
+          sizes = {"mipmap-mdpi": 48, "mipmap-hdpi": 72, "mipmap-xhdpi": 96, "mipmap-xxhdpi": 144, "mipmap-xxxhdpi": 192}
+          for folder, sz in sizes.items():
+              for name in ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]:
+                  write_png(f"android/app/src/main/res/{folder}/{name}", sz, crest_px)
+
+          noti_sizes = {"drawable-mdpi": 24, "drawable-hdpi": 36, "drawable-xhdpi": 48, "drawable-xxhdpi": 72, "drawable-xxxhdpi": 96}
+          for folder, sz in noti_sizes.items():
+              write_png(f"android/app/src/main/res/{folder}/ic_stat_school.png", sz, noti_px)
+          write_png("android/app/src/main/res/drawable/ic_stat_school.png", 96, noti_px)
+          PY
+
+          npx cap sync android
+
+      - name: Build & Sign Release APK
+        run: |
+          if [ ! -f "release-key.jks" ]; then
+            keytool -genkeypair -v \
+              -keystore release-key.jks \
+              -alias simplepos \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "SimplePOS@2026" \
+              -keypass "SimplePOS@2026" \
+              -dname "CN=Simple POS, OU=SaaS, O=Simple POS, L=Yangon, ST=Yangon, C=MM"
+          fi
+          cp release-key.jks android/app/release-key.jks
+
+          SHA1_FP=$(keytool -list -v -keystore release-key.jks -alias simplepos -storepass "SimplePOS@2026" | grep -i "SHA1:" | head -n 1 | awk '{print $2}')
+          echo "SHA1_FP=$SHA1_FP" >> $GITHUB_ENV
+
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+          BUILD_TOOLS_DIR=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
+          UNSIGNED_APK="app/build/outputs/apk/release/app-release-unsigned.apk"
+          if [ ! -f "$UNSIGNED_APK" ]; then
+            UNSIGNED_APK="app/build/outputs/apk/release/app-release.apk"
+          fi
+
+          "$BUILD_TOOLS_DIR/zipalign" -v -p 4 "$UNSIGNED_APK" ../SimpleIntlSchool-aligned.apk
+          "$BUILD_TOOLS_DIR/apksigner" sign \
+            --ks app/release-key.jks \
+            --ks-pass "pass:SimplePOS@2026" \
+            --ks-key-alias "simplepos" \
+            --key-pass "pass:SimplePOS@2026" \
+            --out ../SimpleIntlSchool-release.apk \
+            ../SimpleIntlSchool-aligned.apk
+
+      - name: Publish Direct APK Link to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Simple Intl School v1.0.${{ github.run_number }}
+          make_latest: true
+          body: |
+            ### 🔑 Firebase SHA-1 Fingerprint:
+            `${{ env.SHA1_FP }}`
+          files: SimpleIntlSchool-release.apk

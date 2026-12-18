@@ -1,0 +1,65 @@
+name: Deploy Simple Intl School Web (iPhone Link)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  deploy-hosting:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Create .env from GitHub Secrets
+        env:
+          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ secrets.VITE_FIREBASE_STORAGE_BUCKET }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+          SECRET_WEB_CLIENT_ID: ${{ secrets.VITE_GOOGLE_WEB_CLIENT_ID }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            let clientId = (process.env.SECRET_WEB_CLIENT_ID || "").trim();
+            if (!clientId && fs.existsSync("google-services.json")) {
+              try {
+                const gs = JSON.parse(fs.readFileSync("google-services.json", "utf8"));
+                const clients = (gs.client || []).flatMap(c => c.oauth_client || []);
+                const web = clients.find(o => o.client_type === 3);
+                if (web && web.client_id) clientId = web.client_id.trim();
+              } catch (e) {}
+            }
+            const envLines = [
+              "VITE_FIREBASE_API_KEY=" + (process.env.VITE_FIREBASE_API_KEY || "").trim(),
+              "VITE_FIREBASE_AUTH_DOMAIN=" + (process.env.VITE_FIREBASE_AUTH_DOMAIN || "").trim(),
+              "VITE_FIREBASE_PROJECT_ID=" + (process.env.VITE_FIREBASE_PROJECT_ID || "").trim(),
+              "VITE_FIREBASE_STORAGE_BUCKET=" + (process.env.VITE_FIREBASE_STORAGE_BUCKET || "").trim(),
+              "VITE_FIREBASE_MESSAGING_SENDER_ID=" + (process.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "").trim(),
+              "VITE_FIREBASE_APP_ID=" + (process.env.VITE_FIREBASE_APP_ID || "").trim(),
+              "VITE_GOOGLE_WEB_CLIENT_ID=" + clientId
+            ];
+            fs.writeFileSync(".env", envLines.join("\n") + "\n");
+          '
+
+      - name: Install Dependencies & Build Web
+        run: |
+          npm install --no-audit --no-fund --legacy-peer-deps
+          npm run build
+
+      - name: Deploy to Firebase Hosting (Live iPhone Direct Link)
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: '${{ secrets.GITHUB_TOKEN }}'
+          firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}'
+          channelId: live
+          projectId: simple-pos-saas-2d575

@@ -1,0 +1,320 @@
+{
+  "project_info": {
+    "project_number": "534920317005",
+    "project_id": "simple-pos-saas-2d575",
+    "storage_bucket": "simple-pos-saas-2d575.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:534920317005:android:dd0176c175aaed98d53404",
+        "android_client_info": {
+          "package_name": "com.simple.aquarium"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "534920317005-78t8uj47b5mahvqmht2ejte996upp1o0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.simple.aquarium",
+            "certificate_hash": "c6a32994697e1696efb103aafcc5be3f325a0ef2"
+          }
+        },
+        {
+          "client_id": "534920317005-egrs088iids7mk4cudhdtgqg3iehk2vo.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.simple.aquarium",
+            "certificate_hash": "22d24b0e95616cb6cedd37b2d4459172695ec824"
+          }
+        },
+        {
+          "client_id": "534920317005-hrp6ou1pdc6h0erkuil0mv6tauv92dpm.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.simple.aquarium",
+            "certificate_hash": "61e23963e6543da445d511eccef087ae1b08d768"
+          }
+        },
+        {
+          "client_id": "534920317005-pbrs5otv5d9b0gnbu0hkk5629q2bhg3r.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.simple.aquarium",
+            "certificate_hash": "6d9e14959262c39589bf151cf512db7c567aa6a5"
+          }
+        },
+        {
+          "client_id": "534920317005-rk91goo1c22bfcorhv1b8fln21f6e5u5.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.simple.aquarium",
+            "certificate_hash": "2f4926461372918b7438e5ca234e6cec9a494a2f"
+          }
+        },
+        {
+          "client_id": "534920317005-5fdisuq1rj7ctllq89hq17vcgvpm4t0p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDCNJuR6S4Ys0EK-YBaxFgALsGsojxzWzA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "534920317005-5fdisuq1rj7ctllq89hq17vcgvpm4t0p.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:534920317005:android:fe53901f14cc12cad53404",
+        "android_client_info": {
+          "package_name": "com.simplepos.bag"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "534920317005-evti3itr4ql8059msrbv0kid1pftu66r.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.simplepos.bag",
+            "certificate_hash": "6d9e14959262c39589bf151cf512db7c567aa6a5"
+          }
+        },
+        {
+          "client_id": "534920317005-n06q0krgim1j1ts60d3js2lvq9c4ocmb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.simplepos.bag",
+            "certificate_hash": "2f4926461372918b7438e5ca234e6cec9a494a2f"
+          }
+        },
+        {
+          "client_id": "534920317005-5fdisuq1rj7ctllq89hq17vcgvpm4t0p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDCNJuR6S4Ys0EK-YBaxFgALsGsojxzWzA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "534920317005-5fdisuq1rj7ctllq89hq17vcgvpm4t0p.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:534920317005:android:90e72ff42a3525ead53404",
+        "android_client_info": {
+          "package_name": "com.simplepos.grocery"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "534920317005-0abj6fv7c4qbaqjaa5b5emafqsf0dekt.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.simplepos.grocery",
+            "certificate_hash": "c6a32994697e1696efb103aafcc5be3f325a0ef2"
+          }
+        },
+        {
+          "client_id": "534920317005-31lmsi9rvognqpjl0fnv7da0k1k6fadt.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.simplepos.grocery",
+            "certificate_hash": "2f4926461372918b7438e5ca234e6cec9a494a2f"
+          }
+        },
+        {
+          "client_id": "534920317005-469lltqa4hia7ufjrve5ebmipim8ticm.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.simplepos.grocery",
+            "certificate_hash": "61e23963e6543da445d511eccef087ae1b08d768"
+          }
+        },
+        {
+          "client_id": "534920317005-ftbrpvhutr80hecc8dnjjfmhoucphi15.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.simplepos.grocery",
+            "certificate_hash": "22d24b0e95616cb6cedd37b2d4459172695ec824"
+          }
+        },
+        {
+          "client_id": "534920317005-5fdisuq1rj7ctllq89hq17vcgvpm4t0p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDCNJuR6S4Ys0EK-YBaxFgALsGsojxzWzA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "534920317005-5fdisuq1rj7ctllq89hq17vcgvpm4t0p.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:534920317005:android:37b24d3c34721310d53404",
+        "android_client_info": {
+          "package_name": "com.simplepos.kid"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "534920317005-98e0dqcb7e0tm63hgd0m7cbrldke1101.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.simplepos.kid",
+            "certificate_hash": "6d9e14959262c39589bf151cf512db7c567aa6a5"
+          }
+        },
+        {
+          "client_id": "534920317005-5fdisuq1rj7ctllq89hq17vcgvpm4t0p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDCNJuR6S4Ys0EK-YBaxFgALsGsojxzWzA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "534920317005-5fdisuq1rj7ctllq89hq17vcgvpm4t0p.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:534920317005:android:3351498b425a75cfd53404",
+        "android_client_info": {
+          "package_name": "com.simplepos.rice"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "534920317005-6h1t29c8cv46llrrmejbbtvt33ukmc3u.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.simplepos.rice",
+            "certificate_hash": "6d9e14959262c39589bf151cf512db7c567aa6a5"
+          }
+        },
+        {
+          "client_id": "534920317005-6nmoikk9b9tcd3bbb0t4s9bo6ffmck0j.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.simplepos.rice",
+            "certificate_hash": "2f4926461372918b7438e5ca234e6cec9a494a2f"
+          }
+        },
+        {
+          "client_id": "534920317005-gioo9j8e2oj74gq29451lkk6shd5bqg3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.simplepos.rice",
+            "certificate_hash": "22d24b0e95616cb6cedd37b2d4459172695ec824"
+          }
+        },
+        {
+          "client_id": "534920317005-mck3vsk2baeoenv9vj15gokg07qjirpa.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.simplepos.rice",
+            "certificate_hash": "61e23963e6543da445d511eccef087ae1b08d768"
+          }
+        },
+        {
+          "client_id": "534920317005-rkc5o4podg8nkl9o4juatopq3l4q6idt.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.simplepos.rice",
+            "certificate_hash": "c6a32994697e1696efb103aafcc5be3f325a0ef2"
+          }
+        },
+        {
+          "client_id": "534920317005-5fdisuq1rj7ctllq89hq17vcgvpm4t0p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDCNJuR6S4Ys0EK-YBaxFgALsGsojxzWzA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "534920317005-5fdisuq1rj7ctllq89hq17vcgvpm4t0p.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:534920317005:android:c4a5da23ca93c3f6d53404",
+        "android_client_info": {
+          "package_name": "com.simplepos.school"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "534920317005-5fdisuq1rj7ctllq89hq17vcgvpm4t0p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDCNJuR6S4Ys0EK-YBaxFgALsGsojxzWzA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "534920317005-5fdisuq1rj7ctllq89hq17vcgvpm4t0p.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
